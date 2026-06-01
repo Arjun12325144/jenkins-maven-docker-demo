@@ -1,9 +1,9 @@
 pipeline {
 
-    agent {
-        docker {
-            image 'maven:3.9.6-eclipse-temurin-17'
-        }
+    agent any
+
+    tools {
+        maven 'Maven'
     }
 
     environment {
@@ -26,9 +26,7 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                script {
-                    docker.build("${IMAGE_NAME}:${BUILD_NUMBER}")
-                }
+                sh "docker build -t ${IMAGE_NAME}:${BUILD_NUMBER} ."
             }
         }
 
@@ -36,7 +34,7 @@ pipeline {
             steps {
                 script {
                     docker.withRegistry('', 'dockerhub') {
-                        docker.image("${IMAGE_NAME}:${BUILD_NUMBER}").push()
+                        sh "docker push ${IMAGE_NAME}:${BUILD_NUMBER}"
                     }
                 }
             }
